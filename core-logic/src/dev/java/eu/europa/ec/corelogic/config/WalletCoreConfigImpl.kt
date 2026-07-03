@@ -16,6 +16,7 @@
 
 package eu.europa.ec.corelogic.config
 
+import android.content.Context
 import eu.europa.ec.corelogic.BuildConfig
 import eu.europa.ec.corelogic.model.DocumentIdentifier
 import eu.europa.ec.eudi.etsi119602.datamodel.Uri
@@ -23,6 +24,7 @@ import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationClassifications
 import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationIdentifier
 import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationIdentifierPredicate
 import eu.europa.ec.eudi.etsi1196x2.consultation.SupportedLists
+import eu.europa.ec.eudi.iso18013.transfer.readerauth.RevocationPolicy
 import eu.europa.ec.eudi.iso18013.transfer.response.ReaderAuthPolicy
 import eu.europa.ec.eudi.openid4vci.CredentialReusePolicies
 import eu.europa.ec.eudi.openid4vci.EudiReusePolicyType
@@ -34,11 +36,14 @@ import eu.europa.ec.eudi.wallet.issue.openid4vci.dpop.DPopConfig
 import eu.europa.ec.eudi.wallet.transfer.openId4vp.ClientIdScheme
 import eu.europa.ec.eudi.wallet.transfer.openId4vp.Format
 import eu.europa.ec.eudi.wallet.trust.TrustPolicy
+import eu.europa.ec.resourceslogic.R
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-internal class WalletCoreConfigImpl : WalletCoreConfig {
+internal class WalletCoreConfigImpl (
+    private val context: Context
+): WalletCoreConfig {
 
     private var _config: EudiWalletConfig? = null
 
@@ -120,9 +125,11 @@ internal class WalletCoreConfigImpl : WalletCoreConfig {
                         }
                     }
 
-                    configureReaderTrustStore {
-                        readerAuthPolicy(ReaderAuthPolicy.EnforceIfPresent)
-                    }
+                    configureReaderTrustStore(
+                        context = context,
+                        certificateRes = intArrayOf(R.raw.ca),
+                        revocationPolicy = RevocationPolicy.SoftFail,
+                    )
                 }
             }
             return _config!!

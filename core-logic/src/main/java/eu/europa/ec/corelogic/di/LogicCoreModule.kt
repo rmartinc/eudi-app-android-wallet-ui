@@ -75,7 +75,9 @@ fun provideEudiWallet(
 }
 
 @Single
-fun provideWalletCoreConfig(): WalletCoreConfig = WalletCoreConfigImpl()
+fun provideWalletCoreConfig(
+    context: Context,
+): WalletCoreConfig = WalletCoreConfigImpl(context)
 
 @Factory
 fun provideWalletCoreLogController(logController: LogController): WalletCoreLogController =
