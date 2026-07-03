@@ -1,0 +1,41 @@
+To create the stores for our certificate:
+
+Always "password"
+
+keytool -genkeypair -validity 800 -keyalg EC -ext bc=ca:true -groupname secp256r1 -alias ca -keystore ca.p12 -dname "CN=CA, OU=Test, O=Test, L=Madrid, C=ES"
+
+keytool -genkeypair -validity 800 -alias verifier -keyalg EC -groupname secp256r1 -keystore verifier.p12 -dname "CN=verifier, OU=Test, O=Test, L=Madrid, C=ES"
+keytool -certreq -alias verifier -keystore verifier.p12  -file verifier_request.csr
+
+keytool -gencert -keystore ca.p12 -alias ca -infile verifier_request.csr -outfile verifier_signed.crt -ext BasicConstraints=ca:false -ext KeyUsage=digitalSignature -ext EKU=1.0.18013.5.1.6
+
+keytool -exportcert -alias ca -keystore ca.p12 -file ca.crt
+keytool -keystore verifier.p12 -importcert -alias ca -file ca.crt
+keytool -importcert -alias verifier -file verifier_signed.crt -keystore verifier.p12
+
+
+Configure the verifier.p12 as java keystore file for the realm ald ES256.
+
+Trusted cert from issuer. I uses my keycloak-jwks modified:
+
+{
+  "keys" : [ {
+    "kid" : "KD2UxJIemrUvag1ZusRPOz5US2pTByXUuq-tXj0lCC4",
+    "kty" : "EC",
+    "alg" : "ES256",
+    "use" : "sig",
+    "x5c" : [ "MIIDADCCAqagAwIBAgIUUljqyaHD3IkeyD37S3leTe0DJSgwCgYIKoZIzj0EAwIwXDEeMBwGA1UEAwwVUElEIElzc3VlciBDQSAtIFVUIDAyMS0wKwYDVQQKDCRFVURJIFdhbGxldCBSZWZlcmVuY2UgSW1wbGVtZW50YXRpb24xCzAJBgNVBAYTAlVUMB4XDTI2MDUyMTE1NTMzM1oXDTI4MDUyMDE1NTMzMlowUzEaMBgGA1UEAwwRUFkgUElEIElzc3VlciBERVYxGDAWBgNVBGEMD0xFSUVVLTEyMzQ1Njc4OTEOMAwGA1UECgwFTmlzY3kxCzAJBgNVBAYTAlVUMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE90J7U8sxIE61Lu8jWqVqq3bXf3ra7poWY6381JFUyECN1NMlHqbj96mTvzvPC3PAhCumVWoi4l56KMd0lTtXgqOCAU0wggFJMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUYseURyi9D6IWIKeawkmURPEB08cwWQYIKwYBBQUHAQEETTBLMEkGCCsGAQUFBzAChj1odHRwczovL3ByZXByb2QucGtpLmV1ZGl3LmRldi9haWEvUElESXNzdWVyQ0EwMi1VVC5jYWNlcnQucGVtMC4GA1UdIAQnMCUwIwYDKgMEMBwwGgYIKwYBBQUHAgEWDmV4YW1wbGUucG9saWN5MEMGA1UdHwQ8MDowOKA2oDSGMmh0dHBzOi8vcHJlcHJvZC5wa2kuZXVkaXcuZGV2L2NybC9waWRfQ0FfVVRfMDIuY3JsMB0GA1UdDgQWBBRf4pfkwe1uZj/hPD8av9oh60QPijAOBgNVHQ8BAf8EBAMCB4AwGQYIKwYBBQUHAQMEDTALMAkGBwQAi+xOAQEwCgYIKoZIzj0EAwIDSAAwRQIhAKMSQDJufNWNw75kR6dmUB4RyT+EmUz0njYsN6fAV/cIAiB2BBJRp0ZLucz19pBj2Qoo/BiUkhYDSiw3+lQ/dmCXgw==" ],
+    "x5t" : "UhVK8JDGx_2IKH1pNqX-thi3_J4",
+    "x5t#S256" : "RAHox-UTchfWtuJyqAALWFRj-EkGoaoOlSKEnKiU-4M",
+    "crv" : "P-256",
+    "x" : "90J7U8sxIE61Lu8jWqVqq3bXf3ra7poWY6381JFUyEA",
+    "y" : "jdTTJR6m4_epk787zwtzwIQrplVqIuJeeijHdJU7V4I"
+  } ]
+}
+
+
+Compiling:
+
+https://github.com/eu-digital-identity-wallet/eudi-app-android-wallet-ui#how-to-build---quick-start-guide
+./gradlew :app:assembleDevDebug
+apk in app/build/outputs/apk/dev/debug/

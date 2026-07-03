@@ -80,6 +80,7 @@ internal class WalletCoreConfigImpl(
                         R.raw.dc4eu,
                         R.raw.r45_staging,
                         R.raw.multipaz,
+                        R.raw.ca,
                     )
                 }
             }
